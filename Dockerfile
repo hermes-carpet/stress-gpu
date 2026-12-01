@@ -59,8 +59,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN ln -sfn "$(ls -d /usr/local/cuda-* | head -n1)" /usr/local/cuda \
  && echo "/usr/local/cuda/lib64" > /etc/ld.so.conf.d/cuda.conf && ldconfig
 
-# gpu-burn binary + its compare.ptx (it must run from the same directory)
-COPY --from=build /src/gpu-burn/gpu_burn /src/gpu-burn/compare.ptx /opt/gpu-burn/
+# gpu-burn build output. Copy the whole folder: depending on the gpu-burn
+# version the compare kernel is a separate file (compare.ptx) or built in,
+# and the binary must run from this directory either way.
+COPY --from=build /src/gpu-burn/ /opt/gpu-burn/
 RUN printf '#!/bin/sh\ncd /opt/gpu-burn && exec ./gpu_burn "$@"\n' > /usr/local/bin/gpu-burn \
  && chmod +x /usr/local/bin/gpu-burn
 
